@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>db-redis — In-Memory RESP3 Engine, ZSETs &amp; AOF Playground | @jmjlabs</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <div class="eyebrow">@jmjlabs // Category 4 — Storage &amp; Infrastructure (Java 25 + TeaVM)</div>
+      <h1>db-redis</h1>
+      <p class="subtitle">In-memory RESP2/RESP3 data-structure server implementing Strings, Lists, Hashes, Sorted Sets (<code>ZSET</code>), millisecond TTL expiry, <code>MULTI</code>/<code>EXEC</code> transactions, and Append-Only File (<code>AOF</code>) persistence in TeaVM Java.</p>
+    </div>
+    <div id="wasmStatus" class="runtime-badge">Booting TeaVM Java Runtime...</div>
+  </header>
+
+  <main class="grid-layout">
+    <section class="panel">
+      <div class="panel-title">
+        <span>Command Script &amp; Virtual TTL Clock</span>
+        <span>t = +<span id="clockSpan">0</span>ms</span>
+      </div>
+
+      <div class="preset-bar">
+        <button type="button" data-preset="zset">ZADD Leaderboard</button>
+        <button type="button" data-preset="tx">MULTI / EXEC Transaction</button>
+        <button type="button" data-preset="ttl">SET PX 5000 + TTL</button>
+        <button type="button" data-action="adv5000">+5000ms (Expire Keys)</button>
+        <button type="button" data-action="reset">FLUSH &amp; Reset</button>
+      </div>
+
+      <div class="inline-fields">
+        <div class="field-group">
+          <label for="protoMode">Wire Reply Protocol</label>
+          <select id="protoMode">
+            <option value="3" selected>RESP3 (HELLO 3 — Typed Maps % &amp; Null _)</option>
+            <option value="2">RESP2 (Classic Flat Arrays * &amp; $-1)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="panelView">Storage Inspector Tab</label>
+          <select id="panelView">
+            <option value="repl" selected>Command Execution Transcript</option>
+            <option value="aof">Append-Only File (AOF) Wire Log</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="cmdInput">Redis Commands</label>
+        <textarea id="cmdInput" style="min-height: 160px;">SET session:admin "jwt-token-2026" PX 5000 NX
+ZADD latency:p99 4.2 "net-echo" 1.8 "db-redis" 7.5 "net-proxy"
+ZRANGE latency:p99 0 -1 WITHSCORES
+HSET cluster:meta role "primary" aof "enabled"
+HGETALL cluster:meta</textarea>
+      </div>
+
+      <button id="execBtn" type="button" class="btn-primary">Execute Against In-Memory Store</button>
+
+      <table class="status-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Type</th>
+            <th>TTL (ms)</th>
+            <th>Value Summary</th>
+          </tr>
+        </thead>
+        <tbody id="keysBody"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-title">
+        <span>Server Replies / AOF Mutation Log</span>
+        <span id="aofBadge">AOF: 0 B</span>
+      </div>
+
+      <div id="terminalOut" class="terminal-box">Waiting for TeaVM AOT Java runtime...</div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Live Keys</div>
+          <div id="mKeys" class="metric-val">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">AOF Log Size</div>
+          <div id="mAof" class="metric-val">0 B</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Jinto Josan — Independent Solution Architect &amp; Systems Engineer</span>
+    <span><a href="https://github.com/jmjlabs/db-redis">github.com/jmjlabs/db-redis</a> &middot; <a href="https://jinto-josan.github.io">jinto-josan.github.io</a></span>
+  </footer>
+
+  <script src="./teavm.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
